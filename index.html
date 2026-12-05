@@ -256,14 +256,18 @@
 
         <!-- Easy Navigation Tabs -->
         <div class="px-5 pt-4">
-            <div class="grid grid-cols-2 gap-1.5 bg-[#1d1d1d] p-1 rounded-xl border border-white/[0.06]">
-                <button onclick="switchEditorTab('chat')" id="tab-btn-chat" class="py-2 px-3 rounded-lg text-xs font-semibold bg-[#2c2c2c] text-white shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                    <i data-lucide="send" class="w-3.5 h-3.5 text-spotify-green"></i>
-                    Messages & Media
+            <div class="grid grid-cols-3 gap-1.5 bg-[#1d1d1d] p-1 rounded-xl border border-white/[0.06]">
+                <button onclick="switchEditorTab('chat')" id="tab-btn-chat" class="py-2 px-2.5 rounded-lg text-xs font-semibold bg-[#2c2c2c] text-white shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <i data-lucide="send" class="w-3.5 h-3.5 text-spotify-green shrink-0"></i>
+                    <span>Chat</span>
                 </button>
-                <button onclick="switchEditorTab('profile')" id="tab-btn-profile" class="py-2 px-3 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                    <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
-                    Profile & Status
+                <button onclick="switchEditorTab('profile')" id="tab-btn-profile" class="py-2 px-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <i data-lucide="user-cog" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Profile</span>
+                </button>
+                <button onclick="switchEditorTab('vault')" id="tab-btn-vault" class="py-2 px-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                    <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Vault</span>
                 </button>
             </div>
         </div>
@@ -532,6 +536,30 @@
                 </div>
             </div>
         </div>
+
+        <!-- TAB 3: CHARACTER VAULT (Save, Add & Switch Characters) -->
+        <div id="tab-panel-vault" class="hidden p-5 flex-col gap-4">
+            <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-xs font-semibold text-white">Character Vault</h3>
+                        <p class="text-[11px] text-neutral-400 mt-0.5">Save your current chat & character, then switch anytime.</p>
+                    </div>
+                    <button onclick="addNewCharacterToVault()" class="bg-spotify-green hover:bg-spotify-bright active:scale-95 text-black font-semibold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 shrink-0 transition-all cursor-pointer">
+                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                        <span>New Character</span>
+                    </button>
+                </div>
+
+                <button onclick="saveCurrentToVault(true)" class="w-full py-2.5 px-3 rounded-xl bg-[#242424] hover:bg-[#2d2d2d] border border-white/10 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-spotify-green"></i>
+                    <span>Save Current Character Project</span>
+                </button>
+            </div>
+
+            <!-- Saved Characters List -->
+            <div id="vault-characters-list" class="flex flex-col gap-2.5"></div>
+        </div>
     </aside>
 
     <!-- PROFILE PICTURE CROPPER MODAL -->
@@ -633,6 +661,7 @@
         lucide.createIcons();
 
         const STORAGE_KEY = 'spotify_dm_mockup_studio_v3';
+        const VAULT_STORAGE_KEY = 'spotify_dm_character_vault_v1';
 
         // Clean initial state with zero pre-filled examples
         const defaultState = {
@@ -657,12 +686,87 @@
         };
 
         let state = { ...defaultState };
+        let vault = {
+            activeId: null,
+            characters: []
+        };
         let cropperInstance = null;
         let cropTargetRole = 'partner';
         let activeModalMessageId = null;
 
-        // Load saved state from localStorage
+        function cloneCharacterSnapshot(srcState) {
+            return JSON.parse(JSON.stringify({
+                recipientName: srcState.recipientName || '',
+                yourName: srcState.yourName || 'You',
+                avatarDataUrl: srcState.avatarDataUrl || '',
+                yourAvatarDataUrl: srcState.yourAvatarDataUrl || '',
+                isOnline: srcState.isOnline !== false,
+                offlineSubtext: srcState.offlineSubtext || 'Offline',
+                isBlocked: !!srcState.isBlocked,
+                showBottomBar: srcState.showBottomBar !== false,
+                nowPlayingEnabled: srcState.nowPlayingEnabled !== false,
+                nowPlayingSong: srcState.nowPlayingSong || '',
+                nowPlayingArtist: srcState.nowPlayingArtist || '',
+                sharedPlaylistEnabled: srcState.sharedPlaylistEnabled !== false,
+                playlistName: srcState.playlistName || '',
+                playlistCoverUrl: srcState.playlistCoverUrl || '',
+                chatDate: srcState.chatDate !== undefined ? srcState.chatDate : 'Today',
+                currentSender: srcState.currentSender || 'me',
+                pendingTrackCoverUrl: '',
+                messages: Array.isArray(srcState.messages) ? srcState.messages : []
+            }));
+        }
+
+        function persistVaultOnly() {
+            try {
+                localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(vault));
+            } catch (err) {
+                console.warn('Could not save character vault:', err);
+            }
+        }
+
+        function ensureActiveVaultEntry() {
+            if (!vault.activeId) {
+                const newId = 'char-' + Date.now();
+                vault.activeId = newId;
+                vault.characters.unshift({
+                    id: newId,
+                    updatedAt: Date.now(),
+                    data: cloneCharacterSnapshot(state)
+                });
+            } else {
+                const idx = vault.characters.findIndex(c => c.id === vault.activeId);
+                if (idx >= 0) {
+                    vault.characters[idx].updatedAt = Date.now();
+                    vault.characters[idx].data = cloneCharacterSnapshot(state);
+                } else {
+                    vault.characters.unshift({
+                        id: vault.activeId,
+                        updatedAt: Date.now(),
+                        data: cloneCharacterSnapshot(state)
+                    });
+                }
+            }
+            persistVaultOnly();
+        }
+
+        // Load saved state & vault from localStorage
         function loadSavedState() {
+            try {
+                const rawVault = localStorage.getItem(VAULT_STORAGE_KEY);
+                if (rawVault) {
+                    const parsedVault = JSON.parse(rawVault);
+                    if (parsedVault && Array.isArray(parsedVault.characters)) {
+                        vault = {
+                            activeId: parsedVault.activeId || null,
+                            characters: parsedVault.characters
+                        };
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not load character vault:', err);
+            }
+
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
@@ -672,16 +776,184 @@
             } catch (err) {
                 console.warn('Could not load saved state:', err);
             }
+
+            if (vault.characters.length > 0) {
+                const activeChar = vault.characters.find(c => c.id === vault.activeId) || vault.characters[0];
+                vault.activeId = activeChar.id;
+                state = { ...defaultState, ...cloneCharacterSnapshot(activeChar.data) };
+            } else {
+                ensureActiveVaultEntry();
+            }
+
             syncInputsFromState();
+            renderVaultList();
         }
 
-        // Persist state to localStorage automatically
+        // Persist active state to localStorage & sync into active Character Vault slot
         function persistState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             } catch (err) {
                 console.warn('Storage quota exceeded or unavailable:', err);
             }
+            ensureActiveVaultEntry();
+            renderVaultList();
+        }
+
+        function saveCurrentToVault(notify = true) {
+            ensureActiveVaultEntry();
+            renderVaultList();
+            if (notify) {
+                const label = (state.recipientName || '').trim() || 'Character';
+                showToast(`Saved "${label}" to vault`);
+            }
+        }
+
+        function addNewCharacterToVault() {
+            // Save current character first so nothing is lost
+            ensureActiveVaultEntry();
+
+            const nextNum = vault.characters.length + 1;
+            const newId = 'char-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            const freshCharacter = {
+                ...cloneCharacterSnapshot(defaultState),
+                recipientName: `Character ${nextNum}`,
+                yourName: state.yourName || 'You',
+                yourAvatarDataUrl: state.yourAvatarDataUrl || ''
+            };
+
+            vault.characters.unshift({
+                id: newId,
+                updatedAt: Date.now(),
+                data: cloneCharacterSnapshot(freshCharacter)
+            });
+            vault.activeId = newId;
+            state = { ...defaultState, ...freshCharacter };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) {}
+            persistVaultOnly();
+
+            syncInputsFromState();
+            renderIdentity();
+            renderMessages();
+            renderVaultList();
+            switchEditorTab('profile');
+            showToast(`Created Character ${nextNum}`);
+        }
+
+        function selectCharacterFromVault(charId) {
+            if (charId === vault.activeId) return;
+
+            // Save current character before switching
+            ensureActiveVaultEntry();
+
+            const target = vault.characters.find(c => c.id === charId);
+            if (!target) return;
+
+            vault.activeId = target.id;
+            state = { ...defaultState, ...cloneCharacterSnapshot(target.data) };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) {}
+            persistVaultOnly();
+
+            syncInputsFromState();
+            renderIdentity();
+            renderMessages();
+            renderVaultList();
+            showToast(`Switched to ${(state.recipientName || '').trim() || 'Character'}`);
+        }
+
+        function deleteCharacterFromVault(charId, event) {
+            if (event) event.stopPropagation();
+
+            const remaining = vault.characters.filter(c => c.id !== charId);
+            if (remaining.length === 0) {
+                // Reset to a fresh clean character instead of leaving vault empty
+                const freshId = 'char-' + Date.now();
+                const freshData = cloneCharacterSnapshot(defaultState);
+                vault.characters = [{ id: freshId, updatedAt: Date.now(), data: freshData }];
+                vault.activeId = freshId;
+                state = { ...defaultState, ...freshData };
+            } else {
+                vault.characters = remaining;
+                if (vault.activeId === charId) {
+                    const nextActive = vault.characters[0];
+                    vault.activeId = nextActive.id;
+                    state = { ...defaultState, ...cloneCharacterSnapshot(nextActive.data) };
+                }
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (_) {}
+            persistVaultOnly();
+
+            syncInputsFromState();
+            renderIdentity();
+            renderMessages();
+            renderVaultList();
+            showToast('Character removed from vault');
+        }
+
+        function renderVaultList() {
+            const listEl = document.getElementById('vault-characters-list');
+            if (!listEl) return;
+
+            listEl.innerHTML = '';
+
+            if (!vault.characters.length) {
+                listEl.innerHTML = `<p class="text-xs text-neutral-500 text-center py-6">No saved characters yet.</p>`;
+                return;
+            }
+
+            vault.characters.forEach((entry, idx) => {
+                const d = entry.data || {};
+                const isActive = entry.id === vault.activeId;
+                const displayName = (d.recipientName || '').trim() || `Character ${idx + 1}`;
+                const initial = displayName.charAt(0).toUpperCase() || '?';
+                const msgCount = Array.isArray(d.messages) ? d.messages.length : 0;
+
+                const card = document.createElement('div');
+                card.onclick = () => selectCharacterFromVault(entry.id);
+                card.className = `p-3 rounded-2xl border flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                    isActive
+                        ? 'bg-[#222924] border-spotify-green/70 shadow-sm'
+                        : 'bg-[#1a1a1a] hover:bg-[#222222] border-white/[0.06]'
+                }`;
+
+                const avatarHtml = d.avatarDataUrl
+                    ? `<img src="${d.avatarDataUrl}" class="w-10 h-10 rounded-full object-cover border border-white/10 shrink-0">`
+                    : `<div class="w-10 h-10 rounded-full bg-[#2a2a2a] flex items-center justify-center text-xs font-bold text-neutral-200 shrink-0">${initial}</div>`;
+
+                const subInfo = d.nowPlayingEnabled && (d.nowPlayingSong || d.nowPlayingArtist)
+                    ? `♪ ${[d.nowPlayingSong, d.nowPlayingArtist].filter(Boolean).join(' • ')}`
+                    : `${msgCount} ${msgCount === 1 ? 'message' : 'messages'}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        ${avatarHtml}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(displayName)}</span>
+                                ${isActive ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-spotify-green text-black shrink-0">Active</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-neutral-400 truncate mt-0.5">${escapeHtml(subInfo)}</p>
+                        </div>
+                    </div>
+                    <button type="button" title="Delete character" class="p-2 rounded-xl text-neutral-500 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0 cursor-pointer">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                `;
+
+                const delBtn = card.querySelector('button');
+                delBtn.onclick = (e) => deleteCharacterFromVault(entry.id, e);
+
+                listEl.appendChild(card);
+            });
         }
 
         // Sync form controls with saved state on page load
@@ -750,23 +1022,38 @@
         function switchEditorTab(tab) {
             const chatPanel = document.getElementById('tab-panel-chat');
             const profilePanel = document.getElementById('tab-panel-profile');
+            const vaultPanel = document.getElementById('tab-panel-vault');
             const chatBtn = document.getElementById('tab-btn-chat');
             const profileBtn = document.getElementById('tab-btn-profile');
+            const vaultBtn = document.getElementById('tab-btn-vault');
+
+            const activeCls = 'py-2 px-2.5 rounded-lg text-xs font-semibold bg-[#2c2c2c] text-white shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+            const inactiveCls = 'py-2 px-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+
+            chatPanel.classList.add('hidden');
+            chatPanel.classList.remove('flex');
+            profilePanel.classList.add('hidden');
+            profilePanel.classList.remove('flex');
+            vaultPanel.classList.add('hidden');
+            vaultPanel.classList.remove('flex');
+
+            chatBtn.className = inactiveCls;
+            profileBtn.className = inactiveCls;
+            vaultBtn.className = inactiveCls;
 
             if (tab === 'chat') {
                 chatPanel.classList.remove('hidden');
                 chatPanel.classList.add('flex');
-                profilePanel.classList.add('hidden');
-                profilePanel.classList.remove('flex');
-                chatBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-[#2c2c2c] text-white shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer';
-                profileBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer';
-            } else {
+                chatBtn.className = activeCls;
+            } else if (tab === 'profile') {
                 profilePanel.classList.remove('hidden');
                 profilePanel.classList.add('flex');
-                chatPanel.classList.add('hidden');
-                chatPanel.classList.remove('flex');
-                profileBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold bg-[#2c2c2c] text-white shadow-sm flex items-center justify-center gap-1.5 transition-all cursor-pointer';
-                chatBtn.className = 'py-2 px-3 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+                profileBtn.className = activeCls;
+            } else if (tab === 'vault') {
+                vaultPanel.classList.remove('hidden');
+                vaultPanel.classList.add('flex');
+                vaultBtn.className = activeCls;
+                renderVaultList();
             }
         }
 
