@@ -156,10 +156,10 @@
                         
                         <!-- Now Playing Bar inside Header -->
                         <div id="now-playing-header" class="flex items-center gap-1.5 text-[11px] text-spotify-green font-medium leading-[1.35] mt-0.5 min-w-0">
-                            <div class="flex items-end gap-[2px] h-3 shrink-0">
-                                <span class="w-[2px] bg-spotify-green rounded-full eq-bar-1"></span>
-                                <span class="w-[2px] bg-spotify-green rounded-full eq-bar-2"></span>
-                                <span class="w-[2px] bg-spotify-green rounded-full eq-bar-3"></span>
+                            <div id="now-playing-eq" class="flex items-end gap-[2px] h-3 shrink-0">
+                                <span class="w-[2px] h-[6px] bg-spotify-green rounded-full eq-bar-1"></span>
+                                <span class="w-[2px] h-[11px] bg-spotify-green rounded-full eq-bar-2"></span>
+                                <span class="w-[2px] h-[8px] bg-spotify-green rounded-full eq-bar-3"></span>
                             </div>
                             <span id="display-now-playing" class="truncate leading-[1.35]"></span>
                         </div>
@@ -213,7 +213,7 @@
             </div>
 
             <!-- Bottom Spotify Input Bar (Visual Mockup Footer) -->
-            <div class="p-3 bg-[#121212] border-t border-white/[0.06] flex items-center gap-2.5">
+            <div id="bottom-input-bar" class="p-3 bg-[#121212] border-t border-white/[0.06] flex items-center gap-2.5">
                 <div class="w-8 h-8 rounded-full bg-[#242424] flex items-center justify-center text-neutral-400 shrink-0">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                 </div>
@@ -225,9 +225,14 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Blocked User Banner (Shown when Blocked toggle is enabled) -->
+            <div id="blocked-chat-banner" class="hidden px-4 py-3.5 bg-[#161616] border-t border-white/[0.06] text-center">
+                <p id="display-blocked-text" class="text-[11px] text-neutral-400 leading-[1.4]">You blocked this user. Unblock to send messages.</p>
+            </div>
         </div>
 
-        <p class="text-[11px] text-neutral-500 mt-3 text-center">Click any message bubble in the preview to Edit, Unsend, or Delete it.</p>
+        <p class="text-[11px] text-neutral-500 mt-3 text-center">Click any message bubble in the preview to Edit, Unsend, set Seen/Delivered, or Delete.</p>
     </main>
 
     <!-- RIGHT SIDEBAR: Intuitive Studio Controls -->
@@ -285,9 +290,16 @@
 
             <!-- Text Message Composer -->
             <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <label class="text-xs font-semibold text-white">Text Message</label>
-                    <input id="msg-time-input" type="text" placeholder="Time (e.g. 9:41 PM)" class="w-28 bg-[#242424] border border-white/10 rounded-lg px-2.5 py-1 text-[11px] text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    <div class="flex items-center gap-1.5">
+                        <select id="msg-receipt-input" class="bg-[#242424] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-neutral-300 focus:outline-none focus:border-spotify-green" title="Read receipt (for You)">
+                            <option value="">No Receipt</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Seen">Seen</option>
+                        </select>
+                        <input id="msg-time-input" type="text" placeholder="Time (9:41 PM)" class="w-24 bg-[#242424] border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green">
+                    </div>
                 </div>
                 <textarea id="msg-text-input" rows="2" placeholder="Write a message..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendTextMessage();}" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-spotify-green resize-none"></textarea>
                 <button onclick="sendTextMessage()" class="w-full bg-spotify-green hover:bg-spotify-bright active:scale-[0.99] text-black font-semibold text-xs py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer">
@@ -494,6 +506,33 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Mockup Layout & Blocked Controls -->
+            <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-3.5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-xs font-semibold text-white">Show Bottom Input Bar</label>
+                        <p class="text-[11px] text-neutral-400 mt-0.5">Include the "Message..." bar at the bottom when saving.</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-bottom-bar" checked onchange="toggleBottomBar(this.checked)" class="sr-only peer">
+                        <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-spotify-green"></div>
+                    </label>
+                </div>
+
+                <div class="border-t border-white/[0.06]"></div>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <label class="text-xs font-semibold text-red-400">Blocked User</label>
+                        <p class="text-[11px] text-neutral-400 mt-0.5">Show Spotify blocked notice & hide online/listening status.</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="toggle-blocked-user" onchange="toggleBlockedUser(this.checked)" class="sr-only peer">
+                        <div class="w-9 h-5 bg-[#2e2e2e] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-500"></div>
+                    </label>
+                </div>
+            </div>
         </div>
     </aside>
 
@@ -549,21 +588,27 @@
                     <textarea id="modal-edit-textarea" rows="3" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-spotify-green resize-none"></textarea>
                     <label class="flex items-center gap-2 text-xs text-neutral-300 cursor-pointer select-none mt-1">
                         <input type="checkbox" id="modal-edited-checkbox" checked class="accent-[#1DB954] rounded">
-                        <span>Show "Edited" label</span>
+                        <span>Show "Edited" label below message</span>
                     </label>
-                    <button onclick="saveEditedMessage()" class="mt-1 w-full py-2.5 rounded-xl bg-spotify-green hover:bg-[#1ed760] text-black font-semibold text-xs transition-colors cursor-pointer">
-                        Save Changes
-                    </button>
+                    <button onclick="saveEditedMessage()" class="w-full py-2 rounded-xl bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs mt-1 cursor-pointer">Save Text Changes</button>
                 </div>
 
-                <!-- Timestamp Edit -->
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-xs font-medium text-neutral-400">Message Time</label>
-                    <div class="flex gap-2">
-                        <input id="modal-edit-time" type="text" placeholder="e.g. 9:42 PM" class="flex-1 bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
-                        <button onclick="saveMessageTimeOnly()" class="px-3 py-2 rounded-xl bg-[#2a2a2a] hover:bg-[#333] text-white text-xs font-medium cursor-pointer">Update</button>
+                <!-- Timestamp & Receipt Edit -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-xs font-medium text-neutral-400">Message Time</label>
+                        <input id="modal-edit-time" type="text" placeholder="e.g. 9:42 PM" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                    </div>
+                    <div id="modal-receipt-group" class="flex flex-col gap-1.5">
+                        <label class="text-xs font-medium text-neutral-400">Receipt Status</label>
+                        <select id="modal-edit-receipt" class="w-full bg-[#242424] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-spotify-green">
+                            <option value="">None</option>
+                            <option value="Delivered">Delivered</option>
+                            <option value="Seen">Seen</option>
+                        </select>
                     </div>
                 </div>
+                <button onclick="saveMessageMetaOnly()" class="w-full py-2 rounded-xl bg-[#2a2a2a] hover:bg-[#333] text-white text-xs font-medium cursor-pointer">Update Time & Status</button>
 
                 <div class="border-t border-white/10 pt-3 flex flex-col gap-2">
                     <button id="modal-unsend-btn" onclick="toggleUnsendMessage()" class="w-full py-2.5 px-3 rounded-xl bg-[#242424] hover:bg-[#2e2e2e] text-white text-xs font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer">
@@ -599,6 +644,8 @@
             yourAvatarDataUrl: '',
             isOnline: true,
             offlineSubtext: 'Offline',
+            isBlocked: false,
+            showBottomBar: true,
             nowPlayingEnabled: true,
             nowPlayingSong: '',
             nowPlayingArtist: '',
@@ -646,6 +693,8 @@
             document.getElementById('toggle-online-status').checked = state.isOnline !== false;
             document.getElementById('offline-subtext-input').value = state.offlineSubtext || 'Offline';
             document.getElementById('offline-text-wrapper').classList.toggle('hidden', state.isOnline !== false);
+            document.getElementById('toggle-blocked-user').checked = !!state.isBlocked;
+            document.getElementById('toggle-bottom-bar').checked = state.showBottomBar !== false;
 
             document.getElementById('toggle-now-playing').checked = state.nowPlayingEnabled !== false;
             document.getElementById('now-playing-inputs').classList.toggle('opacity-40', state.nowPlayingEnabled === false);
@@ -743,16 +792,6 @@
             const initial = cleanName ? cleanName.charAt(0).toUpperCase() : '?';
             const yourInitial = (state.yourName.trim() || 'Y').charAt(0).toUpperCase();
 
-            if (state.yourAvatarDataUrl) {
-                blendAvatar2.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
-                yourSettingsPreview.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
-                removeYourBtn.classList.remove('hidden');
-            } else {
-                blendAvatar2.innerHTML = yourInitial;
-                yourSettingsPreview.innerHTML = `<span class="text-base font-bold text-neutral-400">${yourInitial}</span>`;
-                removeYourBtn.classList.add('hidden');
-            }
-
             if (state.avatarDataUrl) {
                 headerImg.src = state.avatarDataUrl;
                 headerImg.classList.remove('hidden');
@@ -764,39 +803,65 @@
                 headerImg.classList.add('hidden');
                 headerFallback.classList.remove('hidden');
                 headerFallback.textContent = initial;
-                settingsPreview.innerHTML = `<span class="text-lg font-bold text-neutral-400">${initial}</span>`;
+                settingsPreview.innerHTML = `<span class="text-base font-bold text-neutral-400">${initial}</span>`;
                 blendAvatar1.innerHTML = initial;
                 removeBtn.classList.add('hidden');
             }
 
-            // Online / Offline & Now Playing rendering
+            if (state.yourAvatarDataUrl) {
+                blendAvatar2.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
+                yourSettingsPreview.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
+                removeYourBtn.classList.remove('hidden');
+            } else {
+                blendAvatar2.innerHTML = yourInitial;
+                yourSettingsPreview.innerHTML = `<span class="text-base font-bold text-neutral-400">${yourInitial}</span>`;
+                removeYourBtn.classList.add('hidden');
+            }
+
+            // Online / Offline, Blocked & Now Playing rendering
             const statusDot = document.getElementById('header-status-dot');
             const npHeader = document.getElementById('now-playing-header');
             const activeHeader = document.getElementById('active-status-header');
             const npText = document.getElementById('display-now-playing');
+            const bottomBar = document.getElementById('bottom-input-bar');
+            const blockedBanner = document.getElementById('blocked-chat-banner');
+            const blockedText = document.getElementById('display-blocked-text');
 
-            if (state.isOnline) {
-                statusDot.classList.remove('hidden');
-            } else {
+            if (state.isBlocked) {
                 statusDot.classList.add('hidden');
-            }
-
-            if (state.nowPlayingEnabled) {
-                npHeader.classList.remove('hidden');
-                activeHeader.classList.add('hidden');
-                const song = state.nowPlayingSong.trim();
-                const artist = state.nowPlayingArtist.trim();
-                if (song && artist) {
-                    npText.textContent = `${song} • ${artist}`;
-                } else if (song) {
-                    npText.textContent = song;
-                } else {
-                    npText.textContent = 'Listening on Spotify';
-                }
-            } else {
                 npHeader.classList.add('hidden');
                 activeHeader.classList.remove('hidden');
-                activeHeader.textContent = state.isOnline ? 'Active now' : (state.offlineSubtext.trim() || 'Offline');
+                activeHeader.textContent = 'Blocked';
+                bottomBar.classList.add('hidden');
+                blockedBanner.classList.remove('hidden');
+                blockedText.textContent = `You blocked ${cleanName || 'this user'}. You can't send or receive messages unless you unblock them.`;
+            } else {
+                blockedBanner.classList.add('hidden');
+                bottomBar.classList.toggle('hidden', state.showBottomBar === false);
+
+                if (state.isOnline) {
+                    statusDot.classList.remove('hidden');
+                } else {
+                    statusDot.classList.add('hidden');
+                }
+
+                if (state.nowPlayingEnabled) {
+                    npHeader.classList.remove('hidden');
+                    activeHeader.classList.add('hidden');
+                    const song = state.nowPlayingSong.trim();
+                    const artist = state.nowPlayingArtist.trim();
+                    if (song && artist) {
+                        npText.textContent = `${song} • ${artist}`;
+                    } else if (song) {
+                        npText.textContent = song;
+                    } else {
+                        npText.textContent = 'Listening on Spotify';
+                    }
+                } else {
+                    npHeader.classList.add('hidden');
+                    activeHeader.classList.remove('hidden');
+                    activeHeader.textContent = state.isOnline ? 'Active now' : (state.offlineSubtext.trim() || 'Offline');
+                }
             }
 
             // Shared Playlist rendering
@@ -845,6 +910,18 @@
 
         function updateOfflineSubtext(val) {
             state.offlineSubtext = val;
+            persistState();
+            renderIdentity();
+        }
+
+        function toggleBottomBar(show) {
+            state.showBottomBar = show;
+            persistState();
+            renderIdentity();
+        }
+
+        function toggleBlockedUser(blocked) {
+            state.isBlocked = blocked;
             persistState();
             renderIdentity();
         }
@@ -1080,6 +1157,7 @@
         function sendTextMessage() {
             const textInput = document.getElementById('msg-text-input');
             const timeInput = document.getElementById('msg-time-input');
+            const receiptInput = document.getElementById('msg-receipt-input');
             const text = textInput.value.trim();
             if (!text) {
                 showToast('Please enter a message');
@@ -1093,6 +1171,7 @@
                 text: text,
                 edited: false,
                 unsent: false,
+                receipt: state.currentSender === 'me' ? receiptInput.value : '',
                 time: timeInput.value.trim()
             });
 
@@ -1107,6 +1186,7 @@
 
             const captionInput = document.getElementById('img-caption-input');
             const timeInput = document.getElementById('msg-time-input');
+            const receiptInput = document.getElementById('msg-receipt-input');
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -1117,6 +1197,7 @@
                     imageUrl: e.target.result,
                     caption: captionInput.value.trim(),
                     unsent: false,
+                    receipt: state.currentSender === 'me' ? receiptInput.value : '',
                     time: timeInput.value.trim()
                 });
                 captionInput.value = '';
@@ -1145,6 +1226,7 @@
         async function sendSpotifyFromLink() {
             const linkInput = document.getElementById('spotify-link-input');
             const timeInput = document.getElementById('msg-time-input');
+            const receiptInput = document.getElementById('msg-receipt-input');
             const btn = document.getElementById('fetch-spotify-btn');
             const rawUrl = linkInput.value.trim();
 
@@ -1174,6 +1256,7 @@
                     artist: subtitle,
                     coverUrl: meta.coverUrl,
                     unsent: false,
+                    receipt: state.currentSender === 'me' ? receiptInput.value : '',
                     time: timeInput.value.trim()
                 });
 
@@ -1195,6 +1278,7 @@
             const titleInput = document.getElementById('track-title-input');
             const artistInput = document.getElementById('track-artist-input');
             const timeInput = document.getElementById('msg-time-input');
+            const receiptInput = document.getElementById('msg-receipt-input');
 
             const title = titleInput.value.trim();
             const artist = artistInput.value.trim();
@@ -1213,6 +1297,7 @@
                 artist: artist || (mediaType === 'playlist' ? 'Spotify Playlist' : 'Artist'),
                 coverUrl: state.pendingTrackCoverUrl,
                 unsent: false,
+                receipt: state.currentSender === 'me' ? receiptInput.value : '',
                 time: timeInput.value.trim()
             });
 
@@ -1226,7 +1311,7 @@
             renderMessages();
         }
 
-        // Interactive Message Modal (Edit, Unsend, Delete)
+        // Interactive Message Modal (Edit, Unsend, Seen/Delivered, Delete)
         function openMessageModal(id) {
             const msg = state.messages.find(m => m.id === id);
             if (!msg) return;
@@ -1237,9 +1322,13 @@
             const textarea = document.getElementById('modal-edit-textarea');
             const editedCheckbox = document.getElementById('modal-edited-checkbox');
             const timeInput = document.getElementById('modal-edit-time');
+            const receiptGroup = document.getElementById('modal-receipt-group');
+            const receiptSelect = document.getElementById('modal-edit-receipt');
             const unsendLabel = document.getElementById('modal-unsend-label');
 
             timeInput.value = msg.time || '';
+            receiptSelect.value = msg.receipt || '';
+            receiptGroup.classList.toggle('hidden', msg.sender !== 'me' || msg.unsent);
             unsendLabel.textContent = msg.unsent ? 'Restore Unsent Message' : 'Unsend Message';
 
             if (msg.type === 'text' && !msg.unsent) {
@@ -1274,6 +1363,9 @@
             msg.text = newText;
             msg.edited = document.getElementById('modal-edited-checkbox').checked;
             msg.time = document.getElementById('modal-edit-time').value.trim();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
 
             persistState();
             renderMessages();
@@ -1281,15 +1373,18 @@
             showToast('Message edited');
         }
 
-        function saveMessageTimeOnly() {
+        function saveMessageMetaOnly() {
             const msg = state.messages.find(m => m.id === activeModalMessageId);
             if (!msg) return;
 
             msg.time = document.getElementById('modal-edit-time').value.trim();
+            if (msg.sender === 'me') {
+                msg.receipt = document.getElementById('modal-edit-receipt').value;
+            }
             persistState();
             renderMessages();
             closeMessageModal();
-            showToast('Time updated');
+            showToast('Updated');
         }
 
         function toggleUnsendMessage() {
@@ -1443,11 +1538,11 @@
                     `;
                     bubbleCol.appendChild(trackCard);
                 }
-
-                // Metadata footer (Edited tag and/or Timestamp)
+                // Metadata footer (Edited tag, Timestamp, and Seen/Delivered receipt)
                 const metaParts = [];
                 if (msg.edited && !msg.unsent) metaParts.push('Edited');
                 if (msg.time) metaParts.push(msg.time);
+                if (isMe && msg.receipt && !msg.unsent) metaParts.push(msg.receipt);
 
                 if (metaParts.length > 0) {
                     const metaEl = document.createElement('span');
@@ -1500,17 +1595,27 @@
                     scrollX: 0,
                     scrollY: -window.scrollY,
                     onclone: (clonedDoc) => {
-                        // Prevent html2canvas from clipping descenders or misaligning flex text
                         const clonedTarget = clonedDoc.getElementById('mockup-capture-area');
-                        if (clonedTarget) {
-                            clonedTarget.style.boxShadow = 'none';
-                            clonedTarget.querySelectorAll('.truncate').forEach(el => {
-                                el.style.overflow = 'visible';
-                                el.style.textOverflow = 'clip';
-                                el.style.whiteSpace = 'normal';
-                                el.style.wordBreak = 'break-word';
-                            });
-                        }
+                        if (!clonedTarget) return;
+
+                        clonedTarget.style.boxShadow = 'none';
+
+                        // Freeze CSS keyframe animations on the Now Playing equalizer bars so they render visibly
+                        const eqHeights = ['6px', '11px', '8px'];
+                        clonedTarget.querySelectorAll('#now-playing-eq span').forEach((bar, idx) => {
+                            bar.style.animation = 'none';
+                            bar.style.height = eqHeights[idx % eqHeights.length];
+                            bar.style.display = 'inline-block';
+                        });
+
+                        // Keep exact single-line layout & horizontal alignment without wrapping or shifting
+                        clonedTarget.querySelectorAll('.truncate').forEach(el => {
+                            el.style.whiteSpace = 'nowrap';
+                            el.style.overflow = 'hidden';
+                            el.style.textOverflow = 'ellipsis';
+                            el.style.paddingBottom = '2px';
+                            el.style.marginBottom = '-2px';
+                        });
                     }
                 });
 
