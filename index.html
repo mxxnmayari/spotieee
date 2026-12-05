@@ -149,21 +149,21 @@
                     </div>
 
                     <!-- Name & Live Listening / Online Status -->
-                    <div class="min-w-0 flex-1">
+                    <div class="min-w-0 flex-1 flex flex-col justify-center">
                         <div class="flex items-center gap-1.5">
-                            <h2 id="display-recipient-name" class="text-[15px] font-bold text-white truncate tracking-tight"></h2>
+                            <h2 id="display-recipient-name" class="text-[15px] font-bold text-white leading-[1.35] truncate tracking-tight"></h2>
                         </div>
                         
                         <!-- Now Playing Bar inside Header -->
-                        <div id="now-playing-header" class="flex items-center gap-1.5 text-[11px] text-spotify-green font-medium mt-0.5 truncate">
-                            <div class="flex items-end gap-[2px] h-3 shrink-0 pb-[1px]">
+                        <div id="now-playing-header" class="flex items-center gap-1.5 text-[11px] text-spotify-green font-medium leading-[1.35] mt-0.5 min-w-0">
+                            <div class="flex items-end gap-[2px] h-3 shrink-0">
                                 <span class="w-[2px] bg-spotify-green rounded-full eq-bar-1"></span>
                                 <span class="w-[2px] bg-spotify-green rounded-full eq-bar-2"></span>
                                 <span class="w-[2px] bg-spotify-green rounded-full eq-bar-3"></span>
                             </div>
-                            <span id="display-now-playing" class="truncate"></span>
+                            <span id="display-now-playing" class="truncate leading-[1.35]"></span>
                         </div>
-                        <div id="active-status-header" class="hidden text-[11px] text-neutral-400 mt-0.5 truncate">
+                        <div id="active-status-header" class="hidden text-[11px] text-neutral-400 leading-[1.35] mt-0.5 truncate">
                             Active now
                         </div>
                     </div>
@@ -177,36 +177,36 @@
 
             <!-- Pinned Shared Playlist / Blend Bar -->
             <div id="shared-playlist-banner" class="px-3.5 py-2.5 bg-[#181818] border-b border-white/[0.06] flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <div id="playlist-cover-box" class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#2e2e2e] to-[#1a1a1a] flex items-center justify-center shrink-0 overflow-hidden border border-white/10">
                         <i id="playlist-cover-icon" data-lucide="disc-3" class="w-4 h-4 text-spotify-green"></i>
                         <img id="playlist-cover-img" src="" alt="" crossorigin="anonymous" class="w-full h-full object-cover hidden">
                     </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1 flex flex-col justify-center">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-[10px] uppercase tracking-wider font-semibold text-spotify-green">Shared Playlist</span>
+                            <span class="text-[10px] uppercase tracking-wider font-semibold leading-[1.3] text-spotify-green">Shared Playlist</span>
                         </div>
-                        <p id="display-playlist-name" class="text-xs font-semibold text-white truncate"></p>
+                        <p id="display-playlist-name" class="text-xs font-semibold text-white leading-[1.35] truncate mt-0.5"></p>
                     </div>
                 </div>
                 <div class="flex items-center -space-x-1.5 shrink-0">
-                    <div id="blend-avatar-1" class="w-5 h-5 rounded-full bg-[#2a2a2a] ring-1 ring-[#121212] overflow-hidden flex items-center justify-center text-[9px] font-bold text-neutral-300"></div>
-                    <div id="blend-avatar-2" class="w-5 h-5 rounded-full bg-spotify-green text-black ring-1 ring-[#121212] flex items-center justify-center text-[9px] font-bold">Y</div>
+                    <div id="blend-avatar-1" class="w-5 h-5 rounded-full bg-[#2a2a2a] ring-1 ring-[#121212] overflow-hidden flex items-center justify-center text-[9px] font-bold leading-none text-neutral-300"></div>
+                    <div id="blend-avatar-2" class="w-5 h-5 rounded-full bg-spotify-green text-black ring-1 ring-[#121212] overflow-hidden flex items-center justify-center text-[9px] font-bold leading-none">Y</div>
                 </div>
             </div>
 
-            <!-- Chat Messages Body -->
-            <div id="chat-messages-container" class="px-4 py-4 min-h-[380px] max-h-[520px] overflow-y-auto flex flex-col gap-3 bg-[#121212]">
+            <!-- Chat Messages Body (Dynamic height based on conversation exchanges) -->
+            <div id="chat-messages-container" class="px-4 py-4 flex flex-col gap-3 bg-[#121212]">
                 <!-- Date / Timestamp Pill -->
-                <div id="chat-timestamp-pill" class="self-center my-1">
-                    <span id="display-timestamp" class="text-[11px] font-medium text-neutral-500">Today</span>
+                <div id="chat-timestamp-pill" class="self-center my-0.5">
+                    <span id="display-timestamp" class="text-[11px] font-medium leading-[1.35] text-neutral-500">Today</span>
                 </div>
 
                 <!-- Dynamic Messages Render Here -->
                 <div id="messages-list" class="flex flex-col gap-2.5"></div>
 
                 <!-- Subtle Empty State Hint (Hidden automatically during image export & when messages exist) -->
-                <div id="empty-chat-placeholder" class="my-auto py-12 text-center flex flex-col items-center justify-center gap-2 text-neutral-600 select-none">
+                <div id="empty-chat-placeholder" class="py-10 text-center flex flex-col items-center justify-center gap-2 text-neutral-600 select-none">
                     <i data-lucide="message-circle" class="w-7 h-7 stroke-[1.5]"></i>
                     <p class="text-xs">No messages yet. Use the editor to compose.</p>
                 </div>
@@ -218,7 +218,7 @@
                     <i data-lucide="plus" class="w-4 h-4"></i>
                 </div>
                 <div class="flex-1 bg-[#242424] rounded-full px-3.5 py-2 flex items-center justify-between">
-                    <span class="text-xs text-neutral-500 select-none">Message...</span>
+                    <span class="text-xs text-neutral-500 leading-[1.35] select-none">Message...</span>
                     <div class="flex items-center gap-2.5 text-neutral-400">
                         <i data-lucide="music" class="w-3.5 h-3.5"></i>
                         <i data-lucide="image" class="w-3.5 h-3.5"></i>
@@ -369,21 +369,46 @@
         <div id="tab-panel-profile" class="hidden p-5 flex-col gap-5">
             
             <!-- Profile Picture Upload & Crop -->
-            <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex items-center gap-4">
-                <div id="settings-avatar-preview" class="w-16 h-16 rounded-full bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
-                    <i data-lucide="user" class="w-6 h-6 text-neutral-500"></i>
+            <div class="bg-[#1a1a1a] p-4 rounded-2xl border border-white/[0.06] flex flex-col gap-4">
+                <!-- Partner Profile Photo -->
+                <div class="flex items-center gap-4">
+                    <div id="settings-avatar-preview" class="w-14 h-14 rounded-full bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                        <i data-lucide="user" class="w-5 h-5 text-neutral-500"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xs font-semibold text-white">Partner Profile Photo</h3>
+                        <p class="text-[11px] text-neutral-400 mt-0.5">Shown in header, chat & Shared Playlist.</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="file" id="profile-pic-input" accept="image/*" class="hidden" onchange="openCropperModal(event, 'partner')">
+                            <button onclick="document.getElementById('profile-pic-input').click()" class="bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                                Upload & Crop
+                            </button>
+                            <button onclick="removeProfilePic('partner')" id="remove-avatar-btn" class="hidden text-xs text-neutral-400 hover:text-red-400 px-2 py-1.5 cursor-pointer">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="flex-1 min-w-0">
-                    <h3 class="text-xs font-semibold text-white">Partner Profile Photo</h3>
-                    <p class="text-[11px] text-neutral-400 mt-0.5">Upload and crop with zoom & position.</p>
-                    <div class="flex items-center gap-2 mt-2.5">
-                        <input type="file" id="profile-pic-input" accept="image/*" class="hidden" onchange="openCropperModal(event)">
-                        <button onclick="document.getElementById('profile-pic-input').click()" class="bg-spotify-green hover:bg-spotify-bright text-black font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
-                            Upload & Crop
-                        </button>
-                        <button onclick="removeProfilePic()" id="remove-avatar-btn" class="hidden text-xs text-neutral-400 hover:text-red-400 px-2 py-1.5 cursor-pointer">
-                            Remove
-                        </button>
+
+                <div class="border-t border-white/[0.06]"></div>
+
+                <!-- Your Profile Photo -->
+                <div class="flex items-center gap-4">
+                    <div id="settings-your-avatar-preview" class="w-14 h-14 rounded-full bg-[#282828] border border-white/10 flex items-center justify-center overflow-hidden shrink-0">
+                        <span class="text-base font-bold text-neutral-400">Y</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="text-xs font-semibold text-white">Your Profile Photo</h3>
+                        <p class="text-[11px] text-neutral-400 mt-0.5">Shown in Shared Playlist / Blend badge.</p>
+                        <div class="flex items-center gap-2 mt-2">
+                            <input type="file" id="your-profile-pic-input" accept="image/*" class="hidden" onchange="openCropperModal(event, 'you')">
+                            <button onclick="document.getElementById('your-profile-pic-input').click()" class="bg-[#2c2c2c] hover:bg-[#363636] border border-white/10 text-white font-semibold text-xs px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                                Upload & Crop
+                            </button>
+                            <button onclick="removeProfilePic('you')" id="remove-your-avatar-btn" class="hidden text-xs text-neutral-400 hover:text-red-400 px-2 py-1.5 cursor-pointer">
+                                Remove
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -571,6 +596,7 @@
             recipientName: '',
             yourName: 'You',
             avatarDataUrl: '',
+            yourAvatarDataUrl: '',
             isOnline: true,
             offlineSubtext: 'Offline',
             nowPlayingEnabled: true,
@@ -587,6 +613,7 @@
 
         let state = { ...defaultState };
         let cropperInstance = null;
+        let cropTargetRole = 'partner';
         let activeModalMessageId = null;
 
         // Load saved state from localStorage
@@ -703,6 +730,8 @@
             const headerImg = document.getElementById('header-avatar-img');
             const settingsPreview = document.getElementById('settings-avatar-preview');
             const removeBtn = document.getElementById('remove-avatar-btn');
+            const yourSettingsPreview = document.getElementById('settings-your-avatar-preview');
+            const removeYourBtn = document.getElementById('remove-your-avatar-btn');
             const blendAvatar1 = document.getElementById('blend-avatar-1');
             const blendAvatar2 = document.getElementById('blend-avatar-2');
 
@@ -713,7 +742,16 @@
 
             const initial = cleanName ? cleanName.charAt(0).toUpperCase() : '?';
             const yourInitial = (state.yourName.trim() || 'Y').charAt(0).toUpperCase();
-            blendAvatar2.textContent = yourInitial;
+
+            if (state.yourAvatarDataUrl) {
+                blendAvatar2.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
+                yourSettingsPreview.innerHTML = `<img src="${state.yourAvatarDataUrl}" class="w-full h-full object-cover">`;
+                removeYourBtn.classList.remove('hidden');
+            } else {
+                blendAvatar2.innerHTML = yourInitial;
+                yourSettingsPreview.innerHTML = `<span class="text-base font-bold text-neutral-400">${yourInitial}</span>`;
+                removeYourBtn.classList.add('hidden');
+            }
 
             if (state.avatarDataUrl) {
                 headerImg.src = state.avatarDataUrl;
@@ -918,9 +956,10 @@
         }
 
         // Profile Picture Cropper Logic
-        function openCropperModal(event) {
+        function openCropperModal(event, role = 'partner') {
             const file = event.target.files[0];
             if (!file) return;
+            cropTargetRole = role;
 
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -984,16 +1023,24 @@
                 height: 300,
                 imageSmoothingQuality: 'high'
             });
-            state.avatarDataUrl = canvas.toDataURL('image/png');
+            if (cropTargetRole === 'you') {
+                state.yourAvatarDataUrl = canvas.toDataURL('image/png');
+            } else {
+                state.avatarDataUrl = canvas.toDataURL('image/png');
+            }
             closeCropperModal();
             persistState();
             renderIdentity();
             renderMessages();
-            showToast('Profile photo updated');
+            showToast(cropTargetRole === 'you' ? 'Your profile photo updated' : 'Partner photo updated');
         }
 
-        function removeProfilePic() {
-            state.avatarDataUrl = '';
+        function removeProfilePic(role = 'partner') {
+            if (role === 'you') {
+                state.yourAvatarDataUrl = '';
+            } else {
+                state.avatarDataUrl = '';
+            }
             persistState();
             renderIdentity();
             renderMessages();
@@ -1385,12 +1432,12 @@
 
                     trackCard.innerHTML = `
                         ${coverHtml}
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs font-bold text-white truncate">${escapeHtml(msg.title)}</p>
-                            <p class="text-[11px] text-neutral-400 truncate mt-0.5">${escapeHtml(msg.artist)}</p>
-                            <div class="flex items-center gap-1 mt-1">
-                                <span class="w-1.5 h-1.5 rounded-full bg-spotify-green"></span>
-                                <span class="text-[9px] font-semibold uppercase tracking-wider text-neutral-400">${badgeLabel}</span>
+                        <div class="min-w-0 flex-1 flex flex-col justify-center">
+                            <p class="text-xs font-bold text-white leading-[1.35] truncate">${escapeHtml(msg.title)}</p>
+                            <p class="text-[11px] text-neutral-400 leading-[1.35] truncate mt-0.5">${escapeHtml(msg.artist)}</p>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-spotify-green shrink-0"></span>
+                                <span class="text-[9px] font-semibold uppercase tracking-wider leading-[1.2] text-neutral-400">${badgeLabel}</span>
                             </div>
                         </div>
                     `;
@@ -1404,7 +1451,7 @@
 
                 if (metaParts.length > 0) {
                     const metaEl = document.createElement('span');
-                    metaEl.className = 'text-[10px] text-neutral-500 mt-1 px-1';
+                    metaEl.className = 'text-[10px] leading-[1.35] text-neutral-500 mt-1 px-1';
                     metaEl.textContent = metaParts.join(' • ');
                     bubbleCol.appendChild(metaEl);
                 }
@@ -1417,8 +1464,6 @@
 
                 list.appendChild(row);
             });
-
-            container.scrollTop = container.scrollHeight;
         }
 
         function escapeHtml(str) {
@@ -1427,7 +1472,7 @@
             return div.innerHTML;
         }
 
-        // Export Clean Frameless Mockup Image
+        // Export Clean Frameless Mockup Image (Album Share on Mobile + Crisp Text Alignment)
         async function saveMockupAsImage() {
             const target = document.getElementById('mockup-capture-area');
             const emptyHint = document.getElementById('empty-chat-placeholder');
@@ -1443,18 +1488,62 @@
             saveBtn.disabled = true;
 
             try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
                 const canvas = await html2canvas(target, {
                     backgroundColor: '#121212',
                     scale: 3,
                     useCORS: true,
-                    logging: false
+                    logging: false,
+                    scrollX: 0,
+                    scrollY: -window.scrollY,
+                    onclone: (clonedDoc) => {
+                        // Prevent html2canvas from clipping descenders or misaligning flex text
+                        const clonedTarget = clonedDoc.getElementById('mockup-capture-area');
+                        if (clonedTarget) {
+                            clonedTarget.style.boxShadow = 'none';
+                            clonedTarget.querySelectorAll('.truncate').forEach(el => {
+                                el.style.overflow = 'visible';
+                                el.style.textOverflow = 'clip';
+                                el.style.whiteSpace = 'normal';
+                                el.style.wordBreak = 'break-word';
+                            });
+                        }
+                    }
                 });
 
-                const link = document.createElement('a');
                 const safeName = (state.recipientName.trim() || 'spotify-dm').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                link.download = `${safeName}-mockup.png`;
-                link.href = canvas.toDataURL('image/png');
+                const fileName = `${safeName}-mockup.png`;
+
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                // On mobile browsers (iOS Safari / Android Chrome), use Web Share Sheet so user can tap "Save Image" directly into Photos/Album
+                const isMobileDevice = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                if (isMobileDevice && navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Spotify DM Mockup'
+                        });
+                        showToast('Saved to Album!');
+                        return;
+                    } catch (shareErr) {
+                        if (shareErr.name === 'AbortError') return;
+                    }
+                }
+
+                // Standard download fallback (Desktop & browsers without file share)
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.download = fileName;
+                link.href = blobUrl;
+                document.body.appendChild(link);
                 link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 
                 showToast('Mockup saved as PNG!');
             } catch (err) {
