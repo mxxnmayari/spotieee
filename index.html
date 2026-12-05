@@ -1188,20 +1188,39 @@
 
             const reader = new FileReader();
             reader.onload = (e) => {
-                state.messages.push({
-                    id: Date.now(),
-                    type: 'image',
-                    sender: state.currentSender,
-                    imageUrl: e.target.result,
-                    caption: captionInput.value.trim(),
-                    unsent: false,
-                    receipt: state.currentSender === 'me' ? receiptInput.value : '',
-                    time: timeInput.value.trim()
-                });
-                captionInput.value = '';
-                persistState();
-                renderMessages();
-                showToast('Photo added to chat');
+                // Normalize uploaded image onto a canvas so orientation/format is clean and reliable for export
+                const rawImg = new Image();
+                rawImg.onload = () => {
+                    const maxDim = 1000;
+                    let w = rawImg.naturalWidth || rawImg.width || 600;
+                    let h = rawImg.naturalHeight || rawImg.height || 600;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = Math.min(maxDim / w, maxDim / h);
+                        w = Math.round(w * scale);
+                        h = Math.round(h * scale);
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(rawImg, 0, 0, w, h);
+
+                    state.messages.push({
+                        id: Date.now(),
+                        type: 'image',
+                        sender: state.currentSender,
+                        imageUrl: canvas.toDataURL('image/jpeg', 0.9),
+                        caption: captionInput.value.trim(),
+                        unsent: false,
+                        receipt: state.currentSender === 'me' ? receiptInput.value : '',
+                        time: timeInput.value.trim()
+                    });
+                    captionInput.value = '';
+                    persistState();
+                    renderMessages();
+                    showToast('Photo added to chat');
+                };
+                rawImg.src = e.target.result;
             };
             reader.readAsDataURL(file);
             event.target.value = '';
@@ -1514,7 +1533,8 @@
                     
                     const imgEl = document.createElement('img');
                     imgEl.src = msg.imageUrl;
-                    imgEl.className = 'max-w-full max-h-[240px] object-cover block';
+                    imgEl.alt = 'Shared photo';
+                    imgEl.className = 'w-[220px] max-w-full max-h-[260px] object-cover block';
                     imgCard.appendChild(imgEl);
 
                     if (msg.caption) {
@@ -1612,11 +1632,29 @@
                     await document.fonts.ready;
                 }
 
+                // Ensure every <img> inside the capture card is fully decoded before rendering SVG foreignObject
+                const cardImages = Array.from(target.querySelectorAll('img'));
+                await Promise.all(cardImages.map(async (img) => {
+                    if (!img.complete) {
+                        await new Promise((res) => {
+                            img.addEventListener('load', res, { once: true });
+                            img.addEventListener('error', res, { once: true });
+                        });
+                    }
+                    if (typeof img.decode === 'function') {
+                        try {
+                            await img.decode();
+                        } catch (_) {
+                            // Ignore decode errors on already-loaded images
+                        }
+                    }
+                }));
+
                 // Wait two animation frames so hidden edit buttons & static eq heights settle
                 await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
                 const rect = target.getBoundingClientRect();
-                const dataUrl = await htmlToImage.toPng(target, {
+                const exportOptions = {
                     pixelRatio: 3,
                     width: Math.round(rect.width),
                     height: Math.round(rect.height),
@@ -1633,7 +1671,16 @@
                         }
                         return true;
                     }
-                });
+                };
+
+                // Warm up SVG foreignObject once so mobile WebKit doesn't drop data-URL <img> on first pass
+                try {
+                    await htmlToImage.toPng(target, exportOptions);
+                } catch (_) {
+                    // Proceed to primary capture
+                }
+
+                const dataUrl = await htmlToImage.toPng(target, exportOptions);
 
                 const safeName = (state.recipientName.trim() || 'spotify-dm').toLowerCase().replace(/[^a-z0-9]+/g, '-');
                 const fileName = `${safeName}-mockup.png`;
